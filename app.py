@@ -79,3 +79,10 @@ if uploaded_file is not None and 'extracted_text' in locals():
 
             # Menyimpan hasil rangkuman di session state
             st.session_state['summary'] = summary_text
+
+# Menampilkan hasil rangkuman jika sudah ada
+if 'summary' in st.session_state:
+    st.markdown("<div class='card'>", unsafe_allow_html=True)
+    st.subheader("✨ Hasil Rangkuman AI")
+    st.write(st.session_state['summary'])
+    st.markdown("</div>", unsafe_allow_html=True)
