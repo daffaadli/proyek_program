@@ -65,3 +65,17 @@ def load_summarizer():
     return pipeline("summarization", model="facebook/bart-large-cnn")
 
 summarizer = load_summarizer()
+
+# Jika teks PDF berhasil diekstrak, tampilkan tombol untuk merangkum
+if uploaded_file is not None and 'extracted_text' in locals():
+    if st.button("🚀 Mulai Rangkum Dokumen dengan AI"):
+        with st.spinner("AI sedang membaca dan merangkum dokumen... Mohon tunggu sebentar."):
+            # Mengambil sebagian teks (misal 3000 karakter pertama agar optimal)
+            text_to_summarize = extracted_text[:3000]
+
+            # Menjalankan model AI summarizer
+            summary_result = summarizer(text_to_summarize, max_length=150, min_length=50, do_sample=False)
+            summary_text = summary_result[0]['summary_text']
+
+            # Menyimpan hasil rangkuman di session state
+            st.session_state['summary'] = summary_text
