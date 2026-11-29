@@ -56,3 +56,12 @@ if uploaded_file is not None:
         st.write(extracted_text[:1000] + "...") # Menampilkan 1000 karakter pertama
         
 st.markdown("</div>", unsafe_allow_html=True)
+
+from transformers import pipeline
+
+# Memuat model AI summarizer dari Hugging Face (menggunakan cache agar cepat)
+@st.cache_resource
+def load_summarizer():
+    return pipeline("summarization", model="facebook/bart-large-cnn")
+
+summarizer = load_summarizer()
