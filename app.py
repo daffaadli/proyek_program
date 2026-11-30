@@ -1,6 +1,5 @@
 import streamlit as st
 from pypdf import PdfReader
-from transformers import pipeline
 
 # Konfigurasi halaman web
 st.set_page_config(page_title="Smart Reader - AI Summarizer", page_icon="✨", layout="centered")
@@ -57,14 +56,23 @@ if uploaded_file is not None:
         
 st.markdown("</div>", unsafe_allow_html=True)
 
-from transformers import pipeline
+import torch
+from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 
-# Memuat model AI summarizer dari Hugging Face (menggunakan cache agar cepat)
 @st.cache_resource
-def load_summarizer():
-    return pipeline("summarization", model="facebook/bart-large-cnn")
+def load_model():
+    tokenizer = AutoTokenizer.from_pretrained("facebook/bart-large-cnn")
+    model = AutoModelForSeq2SeqLM.from_pretrained("facebook/bart-large-cnn")
+    return tokenizer, model
 
-summarizer = load_summarizer()
+tokenizer, model = load_model()
+
+def summarize(text):
+    inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=1024)
+    with torch.no_grad():
+        ids = model.generate(**inputs, max_length=150, min_length=50, do_sample=False)
+    return tokenizer.decode(ids[0], skip_special_tokens=True)
+
 
 # Jika teks PDF berhasil diekstrak, tampilkan tombol untuk merangkum
 if uploaded_file is not None and 'extracted_text' in locals():
@@ -74,8 +82,7 @@ if uploaded_file is not None and 'extracted_text' in locals():
             text_to_summarize = extracted_text[:3000]
 
             # Menjalankan model AI summarizer
-            summary_result = summarizer(text_to_summarize, max_length=150, min_length=50, do_sample=False)
-            summary_text = summary_result[0]['summary_text']
+            summary_text = summarize(text_to_summarize)
 
             # Menyimpan hasil rangkuman di session state
             st.session_state['summary'] = summary_text
