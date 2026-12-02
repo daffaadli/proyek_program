@@ -16,9 +16,8 @@ st.markdown("""
         text-align: center;
         font-weight: bold;
         margin-bottom: 20px;
-    }
-    .card {
-        background-color: white;
+   .card, .st-key-card_upload, .st-key-card_hasil {
+    background-color: white;
         padding: 20px;
         border-radius: 15px;
         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -31,10 +30,9 @@ st.markdown("""
 st.markdown("<h1 class='main-header'>✨ Smart Reader ✨</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align: center; color: #34495e;'>Asisten pintar berbasis AI untuk merangkum dokumen dan materi pelajaran PDF dengan cepat.</p>", unsafe_allow_html=True)
 # Membuat wadah (Card) untuk unggah file PDF
-st.markdown("<div class='card'>", unsafe_allow_html=True)
-st.subheader("📂 Unggah Dokumen PDF")
-uploaded_file = st.file_uploader("Pilih file PDF yang ingin dirangkum", type=["pdf"])
-st.markdown("</div>", unsafe_allow_html=True)
+with st.container(key="card_upload"):
+    st.subheader("📁 Unggah Dokumen PDF")
+    uploaded_file = st.file_uploader("Pilih file PDF yang ingin dirangkum", type=["pdf"])
 
 # Jika file PDF sudah diunggah oleh pengguna
 if uploaded_file is not None:
@@ -53,8 +51,7 @@ if uploaded_file is not None:
     # Menampilkan pratinjau teks (opsional)
     with st.expander("Lihat Pratinjau Teks Ekstraksi"):
         st.write(extracted_text[:1000] + "...") # Menampilkan 1000 karakter pertama
-        
-st.markdown("</div>", unsafe_allow_html=True)
+
 
 import re
 import torch
@@ -103,7 +100,6 @@ if uploaded_file is not None and 'extracted_text' in locals():
 
 # Menampilkan hasil rangkuman jika sudah ada
 if 'summary' in st.session_state:
-    st.markdown("<div class='card'>", unsafe_allow_html=True)
-    st.subheader("✨ Hasil Rangkuman AI")
-    st.write(st.session_state['summary'])
-    st.markdown("</div>", unsafe_allow_html=True)
+    with st.container(key="card_hasil"):
+        st.subheader("✨ Hasil Rangkuman AI")
+        st.write(st.session_state['summary'])
