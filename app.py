@@ -56,33 +56,47 @@ if uploaded_file is not None:
         
 st.markdown("</div>", unsafe_allow_html=True)
 
+import re
 import torch
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 
+MODEL_NAME = "csebuetnlp/mT5_multilingual_XLSum"
+
 @st.cache_resource
 def load_model():
-    tokenizer = AutoTokenizer.from_pretrained("facebook/bart-large-cnn")
-    model = AutoModelForSeq2SeqLM.from_pretrained("facebook/bart-large-cnn")
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME, use_fast=False)
+    model = AutoModelForSeq2SeqLM.from_pretrained(MODEL_NAME)
     return tokenizer, model
 
 tokenizer, model = load_model()
 
-def summarize(text):
-    inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=1024)
+def clean_text(text):
+    return re.sub(r"\s+", " ", text.strip())
+
+def summarize_chunk(text):
+    inputs = tokenizer(clean_text(text), return_tensors="pt", truncation=True, max_length=512)
     with torch.no_grad():
-        ids = model.generate(**inputs, max_length=150, min_length=50, do_sample=False)
+        ids = model.generate(
+            **inputs,
+            max_length=100,
+            min_length=20,
+            num_beams=4,
+            no_repeat_ngram_size=2,
+        )
     return tokenizer.decode(ids[0], skip_special_tokens=True)
 
+def summarize(text, chunk_size=1500, max_chunks=4):
+    text = clean_text(text)
+    chunks = [text[i:i + chunk_size] for i in range(0, len(text), chunk_size)][:max_chunks]
+    return " ".join(summarize_chunk(c) for c in chunks)
 
 # Jika teks PDF berhasil diekstrak, tampilkan tombol untuk merangkum
 if uploaded_file is not None and 'extracted_text' in locals():
     if st.button("🚀 Mulai Rangkum Dokumen dengan AI"):
         with st.spinner("AI sedang membaca dan merangkum dokumen... Mohon tunggu sebentar."):
-            # Mengambil sebagian teks (misal 3000 karakter pertama agar optimal)
-            text_to_summarize = extracted_text[:3000]
 
             # Menjalankan model AI summarizer
-            summary_text = summarize(text_to_summarize)
+            summary_text = summarize(extracted_text)
 
             # Menyimpan hasil rangkuman di session state
             st.session_state['summary'] = summary_text
