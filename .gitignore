@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+bart-large-cnn/
+*.pdf
+.env

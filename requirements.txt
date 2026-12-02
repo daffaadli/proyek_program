@@ -2,3 +2,6 @@ streamlit
 pypdf
 transformers
 torch
+transformers>=5
+sentencepiece
+protobuf
