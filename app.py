@@ -16,6 +16,7 @@ st.markdown("""
         text-align: center;
         font-weight: bold;
         margin-bottom: 20px;
+    }    
    .card, .st-key-card_upload, .st-key-card_hasil {
     background-color: white;
         padding: 20px;
